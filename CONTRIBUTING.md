@@ -2,6 +2,8 @@
 
 Thanks for wanting to contribute! This project is small by design — a focused Windows utility that makes Wispr Flow work in WSL terminals. Please read the [spec](SPEC.md) first to understand the architecture and testing seams.
 
+> The component layout below is the **target architecture** — pieces land incrementally, tracked in [GitHub Issues](https://github.com/intelligentrascal/wispr-flow-bridge/issues). The current build is the tray-only skeleton (v0.1); clipboard/window/paste components arrive in later tickets.
+
 ## Development setup
 
 - Windows 10/11

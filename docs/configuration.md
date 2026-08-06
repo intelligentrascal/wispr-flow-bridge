@@ -7,6 +7,8 @@ Flow Bridge reads `flow-bridge.json` from:
 
 If neither exists, built-in defaults are used.
 
+> **Status:** the config system is **not implemented yet** in the v0.1 tray-only build — this page documents the target schema. Support lands with the config system ticket (tracked in [GitHub Issues](https://github.com/intelligentrascal/wispr-flow-bridge/issues)); until then Flow Bridge runs with its built-in defaults and ignores this file.
+
 ## Example
 
 ```json
