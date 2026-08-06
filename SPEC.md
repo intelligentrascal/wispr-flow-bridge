@@ -93,6 +93,7 @@ The result: dictation behaves as expected in WSL terminals, with no manual paste
 
 - Loaded from `%APPDATA%\FlowBridge\flow-bridge.json`, falling back to next-to-exe.
 - Schema: `{ "terminals": [{ "name", "processName", "pasteKey" }], "wisprProcessNames": [...], "autoPaste": bool, "gracePeriodMs": int, "hotkey": "Ctrl+Alt+V", "suppressNotifications": bool }`.
+- `gracePeriodMs` semantics: **foreground-wait loop** — after a Wispr Flow clipboard event, poll the foreground window until a known terminal is focused, giving up after this budget. A fixed delay is insufficient because Wispr Flow's own window is typically still foreground at the moment the transcript lands.
 - Example config committed as `flow-bridge.example.json`; never a machine-specific default.
 
 ### 8. Security & privacy posture
@@ -111,7 +112,7 @@ The result: dictation behaves as expected in WSL terminals, with no manual paste
   - Non-text clipboard format → no paste.
   - Unknown terminal in config → no paste (with `Reason: UnknownTerminal`).
   - `autoPaste=false` → no paste; hotkey still works.
-  - Grace period: clipboard event older than `gracePeriodMs` does not trigger paste.
+  - Grace period: no known terminal gains focus within the `gracePeriodMs` budget after the clipboard event → no paste.
 - **Component contract tests:**
   - ConfigLoader: parses valid config, rejects invalid, falls back to defaults on missing file, never crashes on malformed JSON.
   - Keybinding map: resolves per-terminal key combo, falls back to default for unlisted terminals.
@@ -134,6 +135,8 @@ The result: dictation behaves as expected in WSL terminals, with no manual paste
 
 ## Further Notes
 
+- **Load-bearing assumption — verify first:** the architecture assumes Wispr Flow leaves its transcript on the Windows clipboard after a failed auto-paste. This must be confirmed manually on the target machine (dictate into a WSL terminal, then inspect the clipboard) **before** integration work begins. If false, fall back to the documented `Shift+Alt+Z` "paste last transcript" trigger or a hotkey-driven capture flow. Ticket T6 carries this verification as its first acceptance criterion.
+- **Auto-start with Windows:** Flow Bridge registers itself via the HKCU `Run` registry key — per-user scope, no admin required. Uninstall removes the key. (User Story 8.)
 - The manual Wispr Flow workaround (`Shift+Alt+Z`) remains available and unaffected; Flow Bridge is additive.
 - Alacritty's default paste binding is `Ctrl+Shift+V`; WezTerm's default is `Ctrl+Shift+V`; Windows Terminal's is `Ctrl+Shift+V`. All three are consistent, which simplifies the default map — but per-terminal override stays in config.
 - Claude Code has a known paste-collapsing behavior (`[Pasted text #1 +N lines]`); users may want to press `Ctrl+G` to open the prompt in `$EDITOR` after dictation. Document this in the README, don't try to solve it in v1.
