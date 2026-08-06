@@ -4,6 +4,8 @@ Make [Wispr Flow](https://wisprflow.ai) work as expected in **WSL terminals** �
 
 Wispr Flow (an Electron app) injects text using Windows text-injection APIs. WSL terminal windows don't receive that injection — a documented limitation. This small tray app bridges the gap: it watches the Windows clipboard, detects transcripts produced by Wispr Flow, and triggers the focused terminal's **native paste** keybinding, which reliably reaches WSL.
 
+> **Status (v0.1):** tray-only skeleton — launches quietly in the system tray with an Exit menu. The clipboard → paste pipeline is being built in follow-up tickets (tracked in [GitHub Issues](https://github.com/intelligentrascal/wispr-flow-bridge/issues)).
+
 ## How it works
 
 ```
