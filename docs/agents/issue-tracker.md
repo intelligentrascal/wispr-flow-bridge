@@ -14,6 +14,7 @@ Issues and PRDs for this repo live as GitHub issues. Use the **gh-axi** CLI for 
 - **Comment on an issue**: `npx -y gh-axi issue comment <number> --body-file comment.md`
 - **Apply / remove labels**: `npx -y gh-axi issue edit <number> --add-label <name>` / `--remove-label <name>` — repeat the flag once per value.
 - **Close**: `npx -y gh-axi issue close <number> --reason completed --comment "..."`
+- **Comment discipline (mandatory):** every ticket update — body edit, label change, close, reopen, or any status change — is accompanied by a comment explaining what changed and why. Write it self-contained and human- and agent-readable: reason, evidence (test results, build status, manual-test confirmations, commit hashes), and follow-up pointers. Never change a ticket silently.
 
 ## Pull requests as a triage surface
 
