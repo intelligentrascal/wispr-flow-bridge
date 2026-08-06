@@ -1,0 +1,13 @@
+{
+  "autoPaste": true,
+  "gracePeriodMs": 150,
+  "suppressNotifications": false,
+  "hotkey": "Ctrl+Alt+V",
+  "wisprProcessNames": ["Wispr Flow.exe"],
+  "terminals": [
+    { "name": "Alacritty", "processName": "alacritty.exe", "pasteKey": "Ctrl+Shift+V" },
+    { "name": "WezTerm", "processName": "WezTerm.exe", "pasteKey": "Ctrl+Shift+V" },
+    { "name": "Windows Terminal", "processName": "WindowsTerminal.exe", "pasteKey": "Ctrl+Shift+V" },
+    { "name": "Ghostty", "processName": "ghostty.exe", "pasteKey": "Ctrl+Shift+V" }
+  ]
+}
