@@ -7,7 +7,7 @@ Flow Bridge reads `flow-bridge.json` from:
 
 If neither exists, built-in defaults are used.
 
-> **Status:** the config system is **not implemented yet** in the v0.1 tray-only build — this page documents the target schema. Support lands with the config system ticket (tracked in [GitHub Issues](https://github.com/intelligentrascal/wispr-flow-bridge/issues)); until then Flow Bridge runs with its built-in defaults and ignores this file.
+> **Status:** the config system and decision core landed with #3 — `ConfigLoader` loads and validates `flow-bridge.json`, and the decision core decides whether/when to paste. Wiring these into runtime behavior (clipboard/window observation, paste engine) happens in later tickets; until then Flow Bridge runs with its built-in defaults.
 
 ## Example
 
