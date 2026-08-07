@@ -2,7 +2,7 @@
 
 Thanks for wanting to contribute! This project is small by design — a focused Windows utility that makes Wispr Flow work in WSL terminals. Please read the [spec](SPEC.md) first to understand the architecture and testing seams.
 
-> The component layout below is the **target architecture** — pieces land incrementally, tracked in [GitHub Issues](https://github.com/intelligentrascal/wispr-flow-bridge/issues). The current build (v0.3) has the full auto-paste loop live: clipboard observation with Wispr source detection, foreground-window observation, the decision core, and the SendInput paste engine wired end to end.
+> The component layout below is the **target architecture** — pieces land incrementally, tracked in [GitHub Issues](https://github.com/intelligentrascal/wispr-flow-bridge/issues). The current build (v0.4) has the full auto-paste loop plus the fallback hotkey, tray notifications, elevation warning, and Start-with-Windows toggle: clipboard observation with Wispr source detection, foreground-window observation, the decision core, and the SendInput paste engine wired end to end.
 
 ## Development setup
 
