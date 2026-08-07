@@ -7,7 +7,7 @@ Flow Bridge reads `flow-bridge.json` from:
 
 If neither exists, built-in defaults are used.
 
-> **Status:** the config system and decision core landed with #3; clipboard observation and source detection landed with #4 — `ClipboardObserver` registers a clipboard format listener (`AddClipboardFormatListener`) and emits typed snapshots (owner process + text presence) that the decision core consumes. Foreground-window observation landed with #5 — `Win32WindowInfo` resolves the foreground window to process/class/title and matches it against the terminal list, with class/title fallback patterns for child-window hosts. The paste engine landed with #6 (`PasteKeySequence` + `Win32InputSender`). The end-to-end auto-paste loop lands in #7; until then Flow Bridge runs with its built-in defaults.
+> **Status:** the end-to-end auto-paste loop landed with #7 — a Wispr Flow transcript is watched on the clipboard, and when its source is confirmed as Wispr and a known terminal gains focus within the grace budget, the terminal's native paste keybinding is synthesized. The load-bearing SPEC assumption (Wispr leaves its transcript on the clipboard after a failed injection) was **verified on real hardware with a caveat**: the transcript is on the clipboard only transiently (~0.5s, owned by `Wispr Flow Helper.exe`), then Wispr **restores the previous clipboard content**. Flow Bridge must catch the event within that window; the restore event is rejected by the decision core because its owner is not Wispr. Keep `gracePeriodMs` well below the restore delay (default 150ms is safe).
 
 ## Example
 
@@ -32,7 +32,7 @@ If neither exists, built-in defaults are used.
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `autoPaste` | bool | `true` | Auto-paste Wispr Flow transcripts into focused terminals. Set `false` to rely on the hotkey only. |
-| `gracePeriodMs` | int | `150` | Minimum delay between clipboard change and paste attempt. Gives the terminal time to take focus after dictation. |
+| `gracePeriodMs` | int | `150` | Foreground-wait budget: after a Wispr clipboard event, poll the foreground window until a known terminal is focused, giving up after this budget (Wispr's own window is usually still foreground when the transcript lands). A fixed delay is insufficient. **Keep it well below ~500ms** — Wispr restores the previous clipboard content ~0.5s after its own paste, and the terminal reads the clipboard at paste time, so a budget near/above the restore delay could paste stale content. |
 | `suppressNotifications` | bool | `false` | Hide tray notifications for suppressed/failed pastes. |
 | `hotkey` | string | `Ctrl+Alt+V` | Global fallback hotkey: paste current clipboard into focused terminal. |
 | `wisprProcessNames` | string[] | main + Electron helpers (see below) | Process names whose clipboard writes are treated as dictation. Matching is case-insensitive and ignores the `.exe` extension. |

@@ -68,7 +68,7 @@ The result: dictation behaves as expected in WSL terminals, with no manual paste
 
 - The Win32 function `GetClipboardOwner()` returns a window handle; `GetWindowThreadProcessId` resolves the owning process.
 - Compare the owning process's executable name against the Wispr Flow process name(s) (default `Wispr Flow.exe`, configurable).
-- **Open question:** confirm on real hardware that `GetClipboardOwner` reliably returns the Wispr Flow process. If it proves unreliable (some Electron apps do not set clipboard ownership), fall back to a configurable "always treat text clipboard changes as dictation when a terminal is focused" mode.
+- **Open question — RESOLVED (verified on hardware, Aug 2026):** `GetClipboardOwner` reliably returns a Wispr Flow process for transcript clipboard writes. Verified with Wispr Flow 1.6.447: during a failed paste into Alacritty, the owner resolves to `Wispr Flow Helper.exe` (the Electron helper process, covered by the default `wisprProcessNames`). No fallback mode was needed. **However, the SPEC's load-bearing assumption needed a correction: the transcript is on the clipboard only transiently (~0.5s).** Wispr uses a *delayed clipboard manager*: it writes the transcript, synthesizes plain `Ctrl+V` (not a terminal's native paste binding — which is why the paste fails into Alacritty), then **restores the previous clipboard content** (owner becomes NULL). Flow Bridge therefore snapshots at event time and must act within the window; the restore event is rejected by the decision core (NULL owner ≠ Wispr). Keep `gracePeriodMs` well below the ~500ms restore delay (default 150ms is safe).
 
 ### 4. Terminal detection: `GetForegroundWindow` + window metadata
 
@@ -135,7 +135,7 @@ The result: dictation behaves as expected in WSL terminals, with no manual paste
 
 ## Further Notes
 
-- **Load-bearing assumption — verify first:** the architecture assumes Wispr Flow leaves its transcript on the Windows clipboard after a failed auto-paste. This must be confirmed manually on the target machine (dictate into a WSL terminal, then inspect the clipboard) **before** integration work begins. If false, fall back to the documented `Shift+Alt+Z` "paste last transcript" trigger or a hotkey-driven capture flow. Ticket T6 carries this verification as its first acceptance criterion.
+- **Load-bearing assumption — verified (with a caveat):** Wispr Flow *does* place its transcript on the Windows clipboard after a failed auto-paste — but only transiently (~0.5s), then restores the previous content (owner NULL). Verified on hardware with Wispr Flow 1.6.447 (dictate into Alacritty+WSL, capture clipboard with a ~5ms poller). The end-to-end loop (issue #7) was built around this and verified live: dictate → transcript on clipboard → bridge pastes the terminal's native keybinding → text appears. The restore event is ignored by the decision core.
 - **Auto-start with Windows:** Flow Bridge registers itself via the HKCU `Run` registry key — per-user scope, no admin required. Uninstall removes the key. (User Story 8.)
 - The manual Wispr Flow workaround (`Shift+Alt+Z`) remains available and unaffected; Flow Bridge is additive.
 - Alacritty's default paste binding is `Ctrl+Shift+V`; WezTerm's default is `Ctrl+Shift+V`; Windows Terminal's is `Ctrl+Shift+V`. All three are consistent, which simplifies the default map — but per-terminal override stays in config.

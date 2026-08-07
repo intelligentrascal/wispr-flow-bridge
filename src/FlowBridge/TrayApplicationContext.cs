@@ -15,18 +15,22 @@ public sealed class TrayApplicationContext : ApplicationContext
 {
     private readonly NotifyIcon _notifyIcon;
     private readonly ClipboardObserver _clipboardObserver;
+    private readonly IWindowInfo _windowInfo;
+    private readonly IInputSender _inputSender;
     private readonly FlowBridgeConfig _config;
 
-    /// <summary>Production wiring: real config (AppData → exe dir → defaults) and Win32 clipboard.</summary>
+    /// <summary>Production wiring: real config (AppData → exe dir → defaults) and Win32 clipboard/window/input.</summary>
     public TrayApplicationContext()
-        : this(LoadConfig(), new Win32ClipboardInfo())
+        : this(LoadConfig(), new Win32ClipboardInfo(), new Win32WindowInfo(), new Win32InputSender())
     {
     }
 
     /// <summary>Injectable wiring for tests: the app starts the observer and stops it on exit.</summary>
-    public TrayApplicationContext(FlowBridgeConfig config, IClipboardInfo clipboard)
+    public TrayApplicationContext(FlowBridgeConfig config, IClipboardInfo clipboard, IWindowInfo windows, IInputSender input)
     {
         _config = config;
+        _windowInfo = windows;
+        _inputSender = input;
 
         _clipboardObserver = new ClipboardObserver(clipboard);
         _clipboardObserver.ClipboardChanged += OnClipboardChanged;
@@ -58,22 +62,14 @@ public sealed class TrayApplicationContext : ApplicationContext
     }
 
     /// <summary>
-    /// Integration seam for the clipboard ticket: a typed snapshot now reaches
-    /// this handler on every text clipboard change. The foreground-window
-    /// observation (#5) and the paste engine (#6) complete the loop in #7;
-    /// until then, surface source detection so the load-bearing SPEC assumption
-    /// (GetClipboardOwner resolves Wispr Flow) can be verified on real hardware.
+    /// One clipboard change = one run of the auto-paste loop: snapshot →
+    /// foreground-wait (grace budget) → decision core → SendPaste. Runs on the
+    /// message-loop thread; the wait is bounded by <see cref="FlowBridgeConfig.GracePeriodMs"/>
+    /// so the tray stays responsive. Non-Wispr changes return immediately.
     /// </summary>
     private void OnClipboardChanged(object? sender, ClipboardChangedEventArgs e)
     {
-        if (!_config.SuppressNotifications
-            && DecisionCore.IsWisprSource(e.Snapshot.OwnerProcess, _config.WisprProcessNames))
-        {
-            _notifyIcon.ShowBalloonTip(
-                2000, AppInfo.Name,
-                "Wispr Flow transcript detected on the clipboard.",
-                ToolTipIcon.Info);
-        }
+        AutoPastePipeline.Run(e.Snapshot, _windowInfo, _inputSender, _config);
     }
 
     protected override void ExitThreadCore()
