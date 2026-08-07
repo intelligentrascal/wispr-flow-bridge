@@ -61,4 +61,49 @@ public static class AutoPastePipeline
 
         return decision;
     }
+
+    /// <summary>
+    /// Fallback-hotkey path (SPEC user story 7): paste the *current* clipboard into
+    /// the focused known terminal regardless of clipboard source. The user pressed
+    /// the hotkey deliberately, so there is no Wispr-source gate and no reliance on
+    /// <see cref="FlowBridgeConfig.AutoPaste"/> (user story 13 — the hotkey is the
+    /// fallback when auto-paste is off). Non-text clipboard (image/file) → no paste.
+    /// The terminal match and keybinding resolution go through the decision core's
+    /// own helpers (<see cref="DecisionCore.TryGetTerminal"/> + <see cref="KeybindingMap"/>),
+    /// so the keybinding logic is not duplicated.
+    /// </summary>
+    /// <returns>The final decision, for tests and tray feedback.</returns>
+    public static PasteDecision RunFallback(
+        ClipboardInfo snapshot,
+        IWindowInfo windows,
+        IInputSender input,
+        FlowBridgeConfig config)
+    {
+        if (!snapshot.HasText)
+        {
+            return new PasteDecision(false, null, PasteDecisionReason.NonTextClipboard);
+        }
+
+        // Short wait so the terminal is still found if Wispr's own window briefly
+        // holds focus right after a dictation; the user's focus is otherwise
+        // already the terminal when they press the hotkey.
+        var foreground = ForegroundWaiter.WaitForKnownTerminal(
+            windows,
+            config,
+            FallbackWaitBudget,
+            PollInterval);
+
+        var terminal = foreground is null ? null : DecisionCore.TryGetTerminal(foreground.Value, config);
+        if (terminal is null)
+        {
+            return new PasteDecision(false, null, PasteDecisionReason.UnknownTerminal);
+        }
+
+        var keybinding = KeybindingMap.Resolve(terminal);
+        input.SendPaste(keybinding);
+        return new PasteDecision(true, keybinding, PasteDecisionReason.Pasted);
+    }
+
+    /// <summary>Foreground-wait budget for the fallback hotkey (the terminal is usually already focused).</summary>
+    private static readonly TimeSpan FallbackWaitBudget = TimeSpan.FromMilliseconds(150);
 }
