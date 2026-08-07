@@ -17,6 +17,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\FlowBridge\FlowBridge.csproj" />
+    <ProjectReference Include="..\..\tools\FlowBridge.IconGenerator\FlowBridge.IconGenerator.csproj" />
   </ItemGroup>
 
 </Project>

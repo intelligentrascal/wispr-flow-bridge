@@ -1,10 +1,10 @@
-# Agent instructions — Wispr Flow Bridge
+# Agent instructions - Wispr Flow Bridge
 
 ## Agent skills
 
 ### Issue tracker
 
-GitHub issues via the **gh-axi** CLI (`npx -y gh-axi …`) — never raw `gh`. See `docs/agents/issue-tracker.md`.
+GitHub issues via the **gh-axi** CLI (`npx -y gh-axi …`) - never raw `gh`. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
@@ -12,4 +12,4 @@ Default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-huma
 
 ### Domain docs
 
-Single-context — root `CONTEXT.md` + `docs/adr/`. See `docs/agents/domain.md`.
+Single-context - root `CONTEXT.md` + `docs/adr/`. See `docs/agents/domain.md`.
