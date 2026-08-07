@@ -3,10 +3,16 @@
   "gracePeriodMs": 150,
   "suppressNotifications": false,
   "hotkey": "Ctrl+Alt+V",
-  "wisprProcessNames": ["Wispr Flow.exe"],
+  "wisprProcessNames": [
+    "Wispr Flow.exe",
+    "Wispr Flow Helper.exe",
+    "Wispr Flow Helper (Renderer).exe",
+    "Wispr Flow Helper (GPU).exe",
+    "Wispr Flow Helper (Utility).exe"
+  ],
   "terminals": [
     { "name": "Alacritty", "processName": "alacritty.exe", "pasteKey": "Ctrl+Shift+V" },
-    { "name": "WezTerm", "processName": "WezTerm.exe", "pasteKey": "Ctrl+Shift+V" },
+    { "name": "WezTerm", "processName": "wezterm-gui.exe", "pasteKey": "Ctrl+Shift+V", "windowClass": "org.wezfurlong.wezterm" },
     { "name": "Windows Terminal", "processName": "WindowsTerminal.exe", "pasteKey": "Ctrl+Shift+V" },
     { "name": "Ghostty", "processName": "ghostty.exe", "pasteKey": "Ctrl+Shift+V" }
   ]

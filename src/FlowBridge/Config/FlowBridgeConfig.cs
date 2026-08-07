@@ -21,7 +21,14 @@ public sealed record FlowBridgeConfig(
         GracePeriodMs: 150,
         SuppressNotifications: false,
         Hotkey: "Ctrl+Alt+V",
-        WisprProcessNames: new[] { "Wispr Flow.exe" },
+        WisprProcessNames: new[]
+        {
+            "Wispr Flow.exe",
+            "Wispr Flow Helper.exe",
+            "Wispr Flow Helper (Renderer).exe",
+            "Wispr Flow Helper (GPU).exe",
+            "Wispr Flow Helper (Utility).exe",
+        },
         Terminals: new[]
         {
             new TerminalConfig("Alacritty", "alacritty.exe", "Ctrl+Shift+V"),

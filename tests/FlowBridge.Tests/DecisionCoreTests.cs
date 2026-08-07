@@ -129,4 +129,37 @@ public class DecisionCoreTests
         var config = Config with { WisprProcessNames = new[] { "WISPR FLOW.EXE" } };
         Assert.True(DecisionCore.Decide(new ClipboardInfo("Wispr Flow.exe", true), Focused("alacritty.exe"), config).ShouldPaste);
     }
+
+    // Multi-process Electron: any listed helper process is a valid Wispr source
+    [Fact]
+    public void Decide_AnyListedElectronHelper_Pastes()
+    {
+        var config = Config with
+        {
+            WisprProcessNames = new[]
+            {
+                "Wispr Flow.exe",
+                "Wispr Flow Helper.exe",
+                "Wispr Flow Helper (Renderer).exe",
+                "Wispr Flow Helper (GPU).exe",
+                "Wispr Flow Helper (Utility).exe",
+            },
+        };
+
+        foreach (var owner in config.WisprProcessNames)
+        {
+            var decision = DecisionCore.Decide(new ClipboardInfo(owner, true), Focused("alacritty.exe"), config);
+            Assert.True(decision.ShouldPaste, $"owner '{owner}' should be treated as a Wispr source");
+        }
+    }
+
+    // An unlisted helper process is not a Wispr source — config must name it explicitly
+    [Fact]
+    public void Decide_UnlistedHelperProcess_DoesNotPaste()
+    {
+        var decision = DecisionCore.Decide(new ClipboardInfo("Wispr Flow Helper.exe", true), Focused("alacritty.exe"), Config);
+
+        Assert.False(decision.ShouldPaste);
+        Assert.Equal(PasteDecisionReason.NotWisprSource, decision.Reason);
+    }
 }

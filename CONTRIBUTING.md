@@ -20,9 +20,11 @@ dotnet run --project src/FlowBridge
 
 ```
 FlowBridge.exe (tray app)
-├── ClipboardMonitor   — AddClipboardFormatListener → clipboard change events
-├── SourceDetector     — GetClipboardOwner → is this a Wispr Flow transcript?
+├── ClipboardObserver — AddClipboardFormatListener → clipboard change events
+├── Win32ClipboardInfo — GetClipboardOwner → source process name
+├── ClipboardInterop   — P/Invoke declarations behind the IClipboardInfo seam
 ├── WindowDetector     — GetForegroundWindow → is this a known terminal?
+│   (Win32WindowInfo: process/class/title resolution behind the IWindowInfo seam)
 ├── PasteEngine        — SendInput → terminal's native paste keybinding
 ├── HotkeyManager      — global hotkey fallback (Ctrl+Alt+V)
 └── ConfigLoader       — flow-bridge.json parsing/validation
