@@ -16,6 +16,16 @@ dotnet test
 dotnet run --project src/FlowBridge
 ```
 
+### Regenerating the application icon
+
+The app icon (`assets/FlowBridge.ico`, multi-resolution 16–256 px) is **generated from source**, never hand-edited. Regenerate it from the repo root with:
+
+```powershell
+dotnet run --project tools/FlowBridge.IconGenerator
+```
+
+The tool is deterministic — the test suite asserts that regenerating produces byte-identical output to the committed `.ico`. If you change the design in `tools/FlowBridge.IconGenerator/IconRenderer.cs`, regenerate, commit the updated asset, and keep the icon tests in `tests/FlowBridge.Tests/IconGeneratorTests.cs` in sync.
+
 ## Architecture at a glance
 
 ```

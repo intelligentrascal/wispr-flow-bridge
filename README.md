@@ -36,13 +36,17 @@ WSL shell / coding agent receives the text ✓
 
 > ⚠️ **Elevation note:** if your terminal runs as Administrator, Flow Bridge must also run as Administrator — Windows blocks input injection across privilege levels.
 
-### Prerequisites
+### Option A — Release zip (recommended)
 
-- Windows 10/11
-- [.NET 8 Runtime](https://dotnet.microsoft.com/download/dotnet/8.0) (or build from source with the .NET 8 SDK)
-- Wispr Flow (installed and running)
+1. Download the latest `FlowBridge-<version>.zip` from the [Releases](../../releases) page.
+2. Extract it anywhere you like — no admin rights are needed to install.
+3. Run `FlowBridge.exe`. It lives in the system tray (near the clock).
 
-### From source
+The release zip is **self-contained**: it bundles the .NET 8 runtime, so there are no prerequisites beyond Windows 10/11 and Wispr Flow (installed and running). Run Flow Bridge as Administrator only if your terminals run elevated (see the elevation note above).
+
+### Option B — From source
+
+Prerequisites: Windows 10/11, the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) (or the [.NET 8 Runtime](https://dotnet.microsoft.com/download/dotnet/8.0) to run a framework-dependent build), and Wispr Flow.
 
 ```powershell
 git clone https://github.com/intelligentrascal/wispr-flow-bridge.git
@@ -51,9 +55,14 @@ dotnet build -c Release
 .\src\FlowBridge\bin\Release\net8.0-windows\FlowBridge.exe
 ```
 
-### Published binaries
+### First run
 
-Releases are published on the [Releases](../../releases) page — download the latest `.zip`, extract, and run `FlowBridge.exe`.
+Flow Bridge starts with sensible built-in defaults (Wispr process names; Alacritty, WezTerm, Windows Terminal, and Ghostty as known terminals). To customize:
+
+1. Copy `flow-bridge.example.json` (shipped inside the release zip, or in the repo root) to `%APPDATA%\FlowBridge\flow-bridge.json` — or place `flow-bridge.json` next to `FlowBridge.exe`.
+2. Edit the terminal list, paste keybindings, fallback hotkey, or `gracePeriodMs` as needed. See [docs/configuration.md](docs/configuration.md) for the full schema.
+
+Then dictate into Wispr Flow with a known terminal focused — the transcript should appear automatically.
 
 ## Configuration
 

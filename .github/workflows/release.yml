@@ -1,0 +1,60 @@
+name: release
+
+# Publishes a downloadable zip on tag push (v*): a self-contained, single-file
+# FlowBridge.exe plus the example config, attached to a GitHub Release.
+# Build + test coverage for the same code already runs on every PR via build.yml,
+# so this workflow only publishes.
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore
+        run: dotnet restore
+
+      - name: Publish self-contained single-file
+        shell: pwsh
+        run: |
+          $version = $env:GITHUB_REF_NAME -replace '^v', ''
+          dotnet publish src/FlowBridge/FlowBridge.csproj `
+            -c Release -r win-x64 --self-contained true `
+            -p:PublishSingleFile=true -p:DebugType=None -p:DebugSymbols=false `
+            -p:Version=$version -o publish
+
+      - name: Ship the example config next to the exe
+        shell: pwsh
+        run: Copy-Item flow-bridge.example.json publish\flow-bridge.example.json
+
+      - name: Smoke-check artifact
+        shell: pwsh
+        run: |
+          if (-not (Test-Path publish\FlowBridge.exe)) {
+            throw 'FlowBridge.exe missing from publish output'
+          }
+
+      - name: Zip
+        shell: pwsh
+        run: |
+          $version = $env:GITHUB_REF_NAME -replace '^v', ''
+          Compress-Archive -Path publish\* -DestinationPath "FlowBridge-$version.zip" -Force
+
+      - name: Create GitHub release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = $env:GITHUB_REF_NAME -replace '^v', ''
+          gh release create $env:GITHUB_REF_NAME "FlowBridge-$version.zip" --generate-notes
