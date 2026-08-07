@@ -4,7 +4,7 @@ Make [Wispr Flow](https://wisprflow.ai) work as expected in **WSL terminals** �
 
 Wispr Flow (an Electron app) injects text using Windows text-injection APIs. WSL terminal windows don't receive that injection — a documented limitation. This small tray app bridges the gap: it watches the Windows clipboard, detects transcripts produced by Wispr Flow, and triggers the focused terminal's **native paste** keybinding, which reliably reaches WSL.
 
-> **Status (v0.3):** the end-to-end auto-paste loop is live — a Wispr transcript on the clipboard is source-confirmed, the foreground is polled within the grace budget until a known terminal gains focus, and the terminal's native paste keybinding is synthesized. The load-bearing assumption (Wispr leaves its transcript on the clipboard after a failed injection) was verified on real hardware, with a documented timing caveat: the transcript stays on the clipboard only ~0.5s before Wispr restores the previous content (see [docs/configuration.md](docs/configuration.md)).
+> **Status (v0.4):** the end-to-end auto-paste loop is live — a Wispr transcript on the clipboard is source-confirmed, the foreground is polled within the grace budget until a known terminal gains focus, and the terminal's native paste keybinding is synthesized. The load-bearing assumption (Wispr leaves its transcript on the clipboard after a failed injection) was verified on real hardware, with a documented timing caveat: the transcript stays on the clipboard only ~0.5s before Wispr restores the previous content (see [docs/configuration.md](docs/configuration.md)).
 
 ## How it works
 

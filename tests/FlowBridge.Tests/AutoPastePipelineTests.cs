@@ -167,4 +167,66 @@ public class AutoPastePipelineTests
         Assert.True(decision.ShouldPaste);
         Assert.Single(sender.Sent);
     }
+
+    // --- Fallback hotkey path (issue #8) ---
+
+    // AC: the hotkey pastes the current clipboard into the focused known terminal
+    // regardless of clipboard source (here: explorer.exe, not Wispr).
+    [Fact]
+    public void RunFallback_AnySourceWithTerminalFocused_SendsTerminalKeybinding()
+    {
+        var windows = new FakeWindows(Focused("alacritty.exe"));
+        var sender = new FakeSender();
+
+        var decision = AutoPastePipeline.RunFallback(new ClipboardInfo("explorer.exe", true), windows, sender, Config);
+
+        Assert.True(decision.ShouldPaste);
+        Assert.Equal(PasteDecisionReason.Pasted, decision.Reason);
+        var sent = Assert.Single(sender.Sent);
+        Assert.Equal(KeyModifiers.Ctrl | KeyModifiers.Shift, sent.Modifiers);
+        Assert.Equal("V", sent.Key);
+    }
+
+    // AC: the hotkey still works when autoPaste=false (rely on hotkey only).
+    [Fact]
+    public void RunFallback_WorksWhenAutoPasteDisabled()
+    {
+        var disabled = Config with { AutoPaste = false };
+        var windows = new FakeWindows(Focused("WindowsTerminal.exe"));
+        var sender = new FakeSender();
+
+        var decision = AutoPastePipeline.RunFallback(WisprClipboard(), windows, sender, disabled);
+
+        Assert.True(decision.ShouldPaste);
+        Assert.Single(sender.Sent);
+    }
+
+    // AC: non-text clipboard under the hotkey → no paste.
+    [Fact]
+    public void RunFallback_NonTextClipboard_DoesNotSend()
+    {
+        var windows = new FakeWindows();
+        var sender = new FakeSender();
+
+        var decision = AutoPastePipeline.RunFallback(new ClipboardInfo("explorer.exe", HasText: false), windows, sender, Config);
+
+        Assert.False(decision.ShouldPaste);
+        Assert.Equal(PasteDecisionReason.NonTextClipboard, decision.Reason);
+        Assert.Equal(0, windows.PollCount);
+        Assert.Empty(sender.Sent);
+    }
+
+    // AC: no known terminal focused → no paste.
+    [Fact]
+    public void RunFallback_NoTerminalFocused_DoesNotSend()
+    {
+        var windows = new FakeWindows(Focused("chrome.exe"));
+        var sender = new FakeSender();
+
+        var decision = AutoPastePipeline.RunFallback(WisprClipboard(), windows, sender, Config);
+
+        Assert.False(decision.ShouldPaste);
+        Assert.Equal(PasteDecisionReason.UnknownTerminal, decision.Reason);
+        Assert.Empty(sender.Sent);
+    }
 }

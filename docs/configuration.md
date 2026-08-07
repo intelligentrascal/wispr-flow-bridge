@@ -7,7 +7,7 @@ Flow Bridge reads `flow-bridge.json` from:
 
 If neither exists, built-in defaults are used.
 
-> **Status:** the end-to-end auto-paste loop landed with #7 — a Wispr Flow transcript is watched on the clipboard, and when its source is confirmed as Wispr and a known terminal gains focus within the grace budget, the terminal's native paste keybinding is synthesized. The load-bearing SPEC assumption (Wispr leaves its transcript on the clipboard after a failed injection) was **verified on real hardware with a caveat**: the transcript is on the clipboard only transiently (~0.5s, owned by `Wispr Flow Helper.exe`), then Wispr **restores the previous clipboard content**. Flow Bridge must catch the event within that window; the restore event is rejected by the decision core because its owner is not Wispr. Keep `gracePeriodMs` well below the restore delay (default 150ms is safe).
+> **Status:** the auto-paste loop landed with #7; the fallback hotkey, tray notifications, elevation warning, and auto-start landed with #8. The load-bearing SPEC assumption (Wispr leaves its transcript on the clipboard after a failed injection) was **verified on real hardware with a caveat**: the transcript is on the clipboard only transiently (~0.5s, owned by `Wispr Flow Helper.exe`), then Wispr **restores the previous clipboard content**. Flow Bridge must catch the event within that window; the restore event is rejected by the decision core because its owner is not Wispr. Keep `gracePeriodMs` well below the restore delay (default 150ms is safe).
 
 ## Example
 
@@ -49,6 +49,13 @@ If neither exists, built-in defaults are used.
 | `windowTitle` | string (optional) | Fallback window-title substring pattern, e.g. `ubuntu` to match a WSL title. Case-insensitive. |
 
 > **Note:** matching is primarily by process executable name of the foreground window. If your terminal hosts its input in a **child window owned by a different process** (so the foreground process is e.g. `conhost.exe` rather than the terminal itself), add a `windowClass` and/or `windowTitle` pattern to the terminal entry — the fallback matches when no terminal matches by process name. Both patterns are case-insensitive substring matches; a terminal without patterns never matches via this path.
+
+## Notifications, hotkey, auto-start
+
+- **Fallback hotkey** — the configured `hotkey` (default `Ctrl+Alt+V`) pastes the *current* clipboard into the focused known terminal regardless of clipboard source, and still works when `autoPaste=false`. If the combo is already taken by another app, Flow Bridge shows a one-time tray warning and continues without the hotkey.
+- **Tray notifications** — when the bridge was expected to act but couldn't (auto-paste disabled, or no known terminal focused), a tray balloon explains why. Successful pastes and normal copy/paste events stay silent. Set `suppressNotifications: true` to silence everything.
+- **Elevation warning** — if Flow Bridge and the focused terminal run at different integrity levels (one elevated, one not), Windows may block the synthesized paste (UIPI). Flow Bridge warns in the tray (at most once per minute). Run both at the same level: either both normally or both as Administrator.
+- **Start with Windows** — the tray menu's "Start with Windows" toggle registers/removes the per-user HKCU Run entry (no administrator rights required).
 
 ## Wispr Flow processes (Electron multi-process)
 

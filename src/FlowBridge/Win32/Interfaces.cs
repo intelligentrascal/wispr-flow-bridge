@@ -33,3 +33,17 @@ public interface IInputSender
 {
     void SendPaste(KeyCombo combo);
 }
+
+/// <summary>
+/// Thin Win32 seam for integrity-level checks (elevation). Implemented by
+/// <see cref="Win32ElevationInfo"/>; the tray warning logic depends only on
+/// this interface so it stays unit-testable without the OS.
+/// </summary>
+public interface IElevationInfo
+{
+    /// <summary>True when this process runs elevated (admin integrity level).</summary>
+    bool IsSelfElevated();
+
+    /// <summary>Elevation of the foreground window's process, or null when unresolvable.</summary>
+    bool? IsForegroundElevated();
+}
