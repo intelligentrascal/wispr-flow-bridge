@@ -7,7 +7,7 @@ Flow Bridge reads `flow-bridge.json` from:
 
 If neither exists, built-in defaults are used.
 
-> **Status:** the config system and decision core landed with #3; clipboard observation and source detection landed with #4 — `ClipboardObserver` registers a clipboard format listener (`AddClipboardFormatListener`) and emits typed snapshots (owner process + text presence) that the decision core consumes. Foreground-window observation landed with #5 — `Win32WindowInfo` resolves the foreground window to process/class/title and matches it against the terminal list, with class/title fallback patterns for child-window hosts. The paste engine (#6) and end-to-end auto-paste (#7) land in follow-up tickets; until then Flow Bridge runs with its built-in defaults.
+> **Status:** the config system and decision core landed with #3; clipboard observation and source detection landed with #4 — `ClipboardObserver` registers a clipboard format listener (`AddClipboardFormatListener`) and emits typed snapshots (owner process + text presence) that the decision core consumes. Foreground-window observation landed with #5 — `Win32WindowInfo` resolves the foreground window to process/class/title and matches it against the terminal list, with class/title fallback patterns for child-window hosts. The paste engine landed with #6 (`PasteKeySequence` + `Win32InputSender`). The end-to-end auto-paste loop lands in #7; until then Flow Bridge runs with its built-in defaults.
 
 ## Example
 
