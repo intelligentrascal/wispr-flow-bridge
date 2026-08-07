@@ -6,8 +6,8 @@ namespace FlowBridge.Tests;
 
 /// <summary>
 /// Verifies the icon generator end to end: the produced <c>.ico</c> contains
-/// every frame 16–256 px, each frame renders the bridge motif (opaque tile,
-/// transparent corners, accent glyph), and — critically — regeneration is
+/// every frame 16-256 px, each frame renders the bridge motif (opaque tile,
+/// transparent corners, accent glyph), and - critically - regeneration is
 /// byte-identical to the committed <c>assets/FlowBridge.ico</c>, so the repo
 /// artifact is reproducible from source.
 ///
@@ -80,7 +80,7 @@ public class IconGeneratorTests
             "Regenerate and commit the updated asset: dotnet run --project tools/FlowBridge.IconGenerator");
     }
 
-    // ─── ICO parsing (raw bytes — System.Drawing cannot extract the 256px frame) ───
+    // ─── ICO parsing (raw bytes - System.Drawing cannot extract the 256px frame) ───
 
     private static IcoEntry entry(byte[] ico, IReadOnlyList<IcoEntry> entries, int size) =>
         entries.Single(e => e.Size == size);

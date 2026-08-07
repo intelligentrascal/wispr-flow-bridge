@@ -51,3 +51,7 @@ machine-id
 Thumbs.db
 Desktop.ini
 .DS_Store
+
+# ─── Scratch / experiments (not part of the repo) ────────
+.lavish/
+pi-readable-prototype/

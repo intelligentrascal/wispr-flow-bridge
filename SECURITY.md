@@ -16,7 +16,7 @@ You should receive a response within 7 days. Please do not disclose the issue pu
 
 ## Security posture
 
-- This application is **fully local** — it makes no network calls and collects no telemetry.
+- This application is **fully local** - it makes no network calls and collects no telemetry.
 - It reads only clipboard ownership metadata and foreground-window identity. It does **not** read or store clipboard content.
 - No secrets, tokens, or credentials are ever stored, logged, or transmitted.
 - The attack surface is deliberately small: a clipboard listener, a foreground-window check, and `SendInput` keystroke synthesis.

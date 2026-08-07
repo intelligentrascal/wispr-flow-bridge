@@ -9,7 +9,7 @@ namespace FlowBridge.IconGenerator;
 /// The default output path is <c>assets/FlowBridge.ico</c> relative to the
 /// current directory (the repo root, per CONTRIBUTING.md). Output is
 /// deterministic: regenerating on an unmodified repo must not change the
-/// committed file — the test suite enforces this.
+/// committed file - the test suite enforces this.
 /// </summary>
 internal static class Program
 {
@@ -31,7 +31,7 @@ internal static class Program
         }
 
         IconGenerator.Generate(outputPath);
-        Console.WriteLine($"Wrote {IconGenerator.Sizes.Length} frames ({IconGenerator.Sizes[0]}–{IconGenerator.Sizes[^1]} px) to {Path.GetFullPath(outputPath)}");
+        Console.WriteLine($"Wrote {IconGenerator.Sizes.Length} frames ({IconGenerator.Sizes[0]}-{IconGenerator.Sizes[^1]} px) to {Path.GetFullPath(outputPath)}");
         return 0;
     }
 }

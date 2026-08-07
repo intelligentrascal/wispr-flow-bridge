@@ -8,7 +8,7 @@ namespace FlowBridge.IconGenerator;
 /// Serializes rendered frames into a classic multi-resolution <c>.ico</c>
 /// (ICONDIR + BMP-format entries, 32bpp BGRA with an all-zero AND mask).
 /// The BMP entry format is used (not PNG-compressed entries) because it is the
-/// most widely compatible and is fully deterministic — the output is pure
+/// most widely compatible and is fully deterministic - the output is pure
 /// function of the input bitmaps, so regeneration is byte-identical.
 /// </summary>
 public static class IconFileWriter
@@ -66,7 +66,7 @@ public static class IconFileWriter
     private static byte[] EncodeBmpFrame(Bitmap bitmap, int size)
     {
         // Lock the ARGB pixel buffer so the writer is a pure function of the
-        // rendered pixels — no bitmap serialization side effects.
+        // rendered pixels - no bitmap serialization side effects.
         var rect = new Rectangle(0, 0, size, size);
         var data = bitmap.LockBits(rect, ImageLockMode.ReadOnly, PixelFormat.Format32bppArgb);
         try
