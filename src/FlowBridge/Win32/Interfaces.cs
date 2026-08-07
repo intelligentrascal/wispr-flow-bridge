@@ -17,8 +17,9 @@ public interface IClipboardInfo
 }
 
 /// <summary>
-/// Thin Win32 seam for window observation (GetForegroundWindow). Implemented in
-/// the window-detection ticket.
+/// Thin Win32 seam for window observation (GetForegroundWindow). Implemented by
+/// <see cref="Win32WindowInfo"/>; the decision core depends only on this interface
+/// so it stays unit-testable without the OS.
 /// </summary>
 public interface IWindowInfo
 {

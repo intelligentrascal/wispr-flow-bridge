@@ -186,4 +186,56 @@ public class ConfigLoaderTests : IDisposable
         Assert.Contains("Wispr Flow Helper (Renderer).exe", result.Config.WisprProcessNames);
         Assert.NotEmpty(result.Warnings);
     }
+
+    // Window class/title fallback patterns are parsed onto the terminal
+    [Fact]
+    public void Load_TerminalWithWindowClassAndTitle_ParsesPatterns()
+    {
+        WriteConfig(_appDataDir, """
+        {
+          "terminals": [
+            {
+              "name": "MyTerm",
+              "processName": "myterm.exe",
+              "pasteKey": "Ctrl+Shift+V",
+              "windowClass": "MyTermClass",
+              "windowTitle": "ubuntu"
+            }
+          ]
+        }
+        """);
+
+        var result = ConfigLoader.Load(_appDataDir, _exeDir);
+
+        var terminal = Assert.Single(result.Config.Terminals);
+        Assert.Equal("MyTermClass", terminal.WindowClass);
+        Assert.Equal("ubuntu", terminal.WindowTitle);
+        Assert.Empty(result.Warnings);
+    }
+
+    // Blank class/title patterns are dropped with a warning; the terminal still loads
+    [Fact]
+    public void Load_BlankWindowPatterns_IgnoredWithWarning()
+    {
+        WriteConfig(_appDataDir, """
+        {
+          "terminals": [
+            {
+              "name": "MyTerm",
+              "processName": "myterm.exe",
+              "pasteKey": "Ctrl+Shift+V",
+              "windowClass": "  ",
+              "windowTitle": ""
+            }
+          ]
+        }
+        """);
+
+        var result = ConfigLoader.Load(_appDataDir, _exeDir);
+
+        var terminal = Assert.Single(result.Config.Terminals);
+        Assert.Null(terminal.WindowClass);
+        Assert.Null(terminal.WindowTitle);
+        Assert.NotEmpty(result.Warnings);
+    }
 }

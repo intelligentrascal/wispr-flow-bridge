@@ -38,12 +38,12 @@ public class ForegroundWaiterTests
     [Fact]
     public void Wait_TerminalGainsFocusWithinBudget_ReturnsIt()
     {
-        var windows = new FakeWindows(Focused("chrome.exe"), Focused("chrome.exe"), Focused("wezterm.exe"), Focused("wezterm.exe"));
+        var windows = new FakeWindows(Focused("chrome.exe"), Focused("chrome.exe"), Focused("wezterm-gui.exe"), Focused("wezterm-gui.exe"));
 
         var result = ForegroundWaiter.WaitForKnownTerminal(windows, Config, TimeSpan.FromMilliseconds(300), TimeSpan.FromMilliseconds(5));
 
         Assert.NotNull(result);
-        Assert.Equal("wezterm.exe", result.Value.ProcessName);
+        Assert.Equal("wezterm-gui.exe", result.Value.ProcessName);
     }
 
     // No known terminal gains focus within the budget → null (give up)

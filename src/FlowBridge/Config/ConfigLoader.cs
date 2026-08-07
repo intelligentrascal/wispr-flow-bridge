@@ -115,7 +115,19 @@ public static class ConfigLoader
                     pasteKey = KeybindingMap.DefaultPasteKey;
                 }
 
-                terminals.Add(new TerminalConfig(terminal.Name ?? terminal.ProcessName, terminal.ProcessName, pasteKey));
+                var windowClass = NormalizeWindowPattern(terminal.WindowClass);
+                if (terminal.WindowClass is not null && windowClass is null)
+                {
+                    warnings.Add($"terminal '{terminal.Name}' has a blank windowClass; ignoring it.");
+                }
+
+                var windowTitle = NormalizeWindowPattern(terminal.WindowTitle);
+                if (terminal.WindowTitle is not null && windowTitle is null)
+                {
+                    warnings.Add($"terminal '{terminal.Name}' has a blank windowTitle; ignoring it.");
+                }
+
+                terminals.Add(new TerminalConfig(terminal.Name ?? terminal.ProcessName, terminal.ProcessName, pasteKey, windowClass, windowTitle));
             }
         }
 
@@ -127,6 +139,9 @@ public static class ConfigLoader
 
         return new FlowBridgeConfig(autoPaste, gracePeriodMs, suppressNotifications, hotkey, wisprProcessNames, terminals);
     }
+
+    private static string? NormalizeWindowPattern(string? pattern) =>
+        string.IsNullOrWhiteSpace(pattern) ? null : pattern.Trim();
 
     private static ConfigLoadResult Fallback(ConfigLoadSource source, string warning) =>
         new(FlowBridgeConfig.Defaults, source, new[] { warning });
@@ -146,5 +161,7 @@ public static class ConfigLoader
         public string? Name { get; set; }
         public string? ProcessName { get; set; }
         public string? PasteKey { get; set; }
+        public string? WindowClass { get; set; }
+        public string? WindowTitle { get; set; }
     }
 }
