@@ -181,7 +181,9 @@ public class ConfigLoaderTests : IDisposable
 
         var result = ConfigLoader.Load(_appDataDir, _exeDir);
 
-        Assert.Equal(new[] { "Wispr Flow.exe" }, result.Config.WisprProcessNames);
+        // Default covers the multi-process Electron case: main + helper roles
+        Assert.Equal(FlowBridgeConfig.Defaults.WisprProcessNames, result.Config.WisprProcessNames);
+        Assert.Contains("Wispr Flow Helper (Renderer).exe", result.Config.WisprProcessNames);
         Assert.NotEmpty(result.Warnings);
     }
 }

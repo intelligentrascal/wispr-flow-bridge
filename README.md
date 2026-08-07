@@ -4,7 +4,7 @@ Make [Wispr Flow](https://wisprflow.ai) work as expected in **WSL terminals** �
 
 Wispr Flow (an Electron app) injects text using Windows text-injection APIs. WSL terminal windows don't receive that injection — a documented limitation. This small tray app bridges the gap: it watches the Windows clipboard, detects transcripts produced by Wispr Flow, and triggers the focused terminal's **native paste** keybinding, which reliably reaches WSL.
 
-> **Status (v0.1):** tray-only skeleton — launches quietly in the system tray with an Exit menu. The clipboard → paste pipeline is being built in follow-up tickets (tracked in [GitHub Issues](https://github.com/intelligentrascal/wispr-flow-bridge/issues)).
+> **Status (v0.2):** tray app with clipboard observation + source detection live (#4) — Flow Bridge registers a clipboard format listener, detects Wispr Flow transcripts by clipboard owner, and shows a tray notification when one lands. The paste pipeline (window detection, paste engine, end-to-end auto-paste) is being built in follow-up tickets (tracked in [GitHub Issues](https://github.com/intelligentrascal/wispr-flow-bridge/issues)).
 
 ## How it works
 
@@ -26,8 +26,8 @@ WSL shell / coding agent receives the text ✓
 ## Features
 
 - **Auto-paste** — when Wispr Flow places a transcript on the clipboard and a known terminal has focus, Flow Bridge sends the terminal's native paste shortcut automatically
-- **Source detection** — only pastes clipboard content owned by a Wispr Flow process, so your normal copy/paste flow is untouched
-- **Terminal detection** — matches the foreground window against a configurable list (Alacritty, WezTerm, Windows Terminal, Ghostty, and more)
+- **Source detection** — only pastes clipboard content owned by a Wispr Flow process (main or any Electron helper), so your normal copy/paste flow is untouched
+- **Terminal detection** — matches the foreground window against a configurable list (Alacritty, WezTerm, Windows Terminal, Ghostty, and more), with optional window class/title fallback patterns for terminals that host input in a child window
 - **Fallback hotkey** — `Ctrl+Alt+V` pastes the current clipboard into the focused terminal regardless of source
 - **Config file** — terminal list, paste keybindings, and behavior are configurable via a JSON config file
 - **Runs quietly in the system tray** — starts with Windows, no window, no noise
