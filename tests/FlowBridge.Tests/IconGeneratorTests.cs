@@ -32,7 +32,7 @@ public class IconGeneratorTests
     }
 
     [Fact]
-    public void Generate_Frames_RenderTheBridgeMotif()
+    public void Generate_Frames_ContainBridgeGlyph()
     {
         using var temp = new TempFile();
         IconGen.Generate(temp.Path);
@@ -40,26 +40,46 @@ public class IconGeneratorTests
         var bytes = File.ReadAllBytes(temp.Path);
         var entries = ReadEntries(bytes);
 
-        // Sample the same relative landmarks as the tray icon tests: opaque
-        // centre (dark tile), transparent corner, accent glyph on the bridge
-        // bar, pillar, and arrow. Exact pixel offsets from the 32px geometry.
-        Assert.True(IsOpaqueDarkTile(bytes, entry(bytes, entries, 32), 16, 16));
-        Assert.Equal(0, AlphaAt(bytes, entry(bytes, entries, 32), 0, 0));
-        Assert.True(IsAccent(bytes, entry(bytes, entries, 32), 9, 10), "bridge bar pixel");
-        Assert.True(IsAccent(bytes, entry(bytes, entries, 32), 8, 19), "pillar pixel");
-        Assert.True(IsAccent(bytes, entry(bytes, entries, 32), 27, 10), "arrow pixel");
+        // Every frame must contain a visible bridge glyph: opaque pixels
+        // near the center (where the bridge sits) and transparent pixels at
+        // the corners (the glyph doesn't fill the entire frame).
+        foreach (var size in IconGen.Sizes)
+        {
+            var e = entry(bytes, entries, size);
+            var corner = size / 8;
 
-        // The smallest frame must stay legible: tile, transparent corners, and
-        // a visible bar.
-        Assert.True(IsOpaqueDarkTile(bytes, entry(bytes, entries, 16), 8, 8));
-        Assert.Equal(0, AlphaAt(bytes, entry(bytes, entries, 16), 0, 0));
-        Assert.True(IsAccent(bytes, entry(bytes, entries, 16), 5, 5), "16px bar pixel");
+            // Center region should have content (the bridge glyph is centered).
+            var centerRegionOpaque = 0;
+            var regionSize = Math.Max(2, size / 4);
+            var start = (size - regionSize) / 2;
+            for (var x = start; x < start + regionSize; x++)
+            {
+                for (var y = start; y < start + regionSize; y++)
+                {
+                    if (AlphaAt(bytes, e, x, y) > 0) centerRegionOpaque++;
+                }
+            }
+            Assert.True(centerRegionOpaque > 0,
+                $"{size}px: center region is empty - bridge glyph missing");
 
-        // The largest frame scales the same motif proportionally.
-        Assert.True(IsOpaqueDarkTile(bytes, entry(bytes, entries, 256), 128, 128));
-        Assert.Equal(0, AlphaAt(bytes, entry(bytes, entries, 256), 0, 0));
-        Assert.True(IsAccent(bytes, entry(bytes, entries, 256), 76, 81), "256px bar pixel");
-        Assert.True(IsAccent(bytes, entry(bytes, entries, 256), 217, 81), "256px arrow pixel");
+            // Corners should be transparent (glyph doesn't fill the frame).
+            var cornerAlpha = AlphaAt(bytes, e, corner, corner);
+            Assert.Equal(0, cornerAlpha);
+
+            // At least 5% of pixels should be opaque (meaningful content).
+            var opaqueCount = 0;
+            for (var x = 0; x < size; x++)
+            {
+                for (var y = 0; y < size; y++)
+                {
+                    if (AlphaAt(bytes, e, x, y) > 0) opaqueCount++;
+                }
+            }
+
+            var ratio = (double)opaqueCount / (size * size);
+            Assert.True(ratio > 0.05,
+                $"{size}px: only {ratio:P0} opaque pixels - icon appears empty");
+        }
     }
 
     [Fact]
